@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Captura de extracción · PS-FOR-202 · Cafiver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#15100b; --panel:#1f1710; --elev:#271d14; --line:#3a2c1e; --line-soft:#2e2317;
+  --gold:#d8a657; --gold-bright:#e8b765; --gold-deep:#6b4f1f;
+  --txt:#f2e9dd; --txt-2:#b8a78f; --txt-3:#8b7960;
+  --cap-bg:#2c2210; --cap-line:#6b4f1f; --cap-soft:#3a2c14;
+  --calc-bg:#221a13; --calc-txt:#9a886f;
+  --green:#8fbf5f; --green-deep:#3b6d11; --green-bg:#26330f;
+  --danger:#d9694f; --danger-bg:#3a201a;
+  --radius:8px; --r-card:12px;
+  --fdisplay:'Space Grotesk',system-ui,sans-serif;
+  --fbody:system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fmono:'IBM Plex Mono',ui-monospace,monospace;
+}
+:root[data-theme="light"]{
+  --bg:#f4efe6; --panel:#ffffff; --elev:#fbf8f1; --line:#e3dccd; --line-soft:#ece6d8;
+  --gold:#a9762a; --gold-bright:#946420; --gold-deep:#d9c79a;
+  --txt:#2a2018; --txt-2:#6f6149; --txt-3:#938468;
+  --cap-bg:#fff7d9; --cap-line:#e0bf63; --cap-soft:#fffbe9;
+  --calc-bg:#f1ede2; --calc-txt:#7a6c52;
+  --green:#3b6d11; --green-deep:#27500a; --green-bg:#eaf3de;
+  --danger:#a3402c; --danger-bg:#f7e4df;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--fbody);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--fdisplay);font-weight:500;margin:0}
+.mono{font-family:var(--fmono);font-variant-numeric:tabular-nums}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+::placeholder{color:var(--txt-3)}
+a{color:var(--gold-bright)}
+
+/* ---- top bar ---- */
+.topbar{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);padding:11px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:32px;height:32px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;color:#1b120c;font-family:var(--fdisplay);font-weight:600;font-size:17px}
+.brand .t1{font-family:var(--fdisplay);font-weight:600;font-size:15px;letter-spacing:.2px;line-height:1.1}
+.brand .t2{font-size:11px;color:var(--txt-3)}
+.chip{font-size:11px;color:var(--gold-bright);border:1px solid var(--gold-deep);background:var(--elev);border-radius:20px;padding:3px 10px;font-family:var(--fmono)}
+.lote-edit{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.lf{display:flex;flex-direction:column;gap:1px}
+.lf label{font-size:10.5px;color:var(--txt-3);text-transform:uppercase;letter-spacing:.5px}
+.lf input{background:transparent;border:none;border-bottom:1px dashed var(--line);color:var(--txt);font-size:14px;font-weight:500;padding:2px 0;width:130px;font-family:var(--fmono)}
+.lf input:focus{outline:none;border-bottom-color:var(--gold)}
+.spacer{margin-left:auto}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--txt-2);border:1px solid var(--line);border-radius:20px;padding:5px 11px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--txt-3)}
+.dot.live{background:var(--green)}
+.dot.demo{background:var(--gold)}
+.icon-btn{background:transparent;border:1px solid var(--line);color:var(--txt-2);width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.icon-btn:hover{border-color:var(--gold-deep);color:var(--txt)}
+
+/* ---- layout ---- */
+.wrap{padding:18px 22px 40px;max-width:1280px;margin:0 auto}
+.demo-banner{background:var(--cap-bg);border:1px solid var(--cap-line);border-radius:var(--radius);padding:9px 14px;font-size:12.5px;color:var(--gold-bright);margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.demo-banner code{font-family:var(--fmono);color:var(--txt-2)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:13px 16px}
+.kpi.accent{background:var(--green-bg);border-color:transparent}
+.kpi .k-l{font-size:11.5px;color:var(--txt-2);margin-bottom:5px}
+.kpi.accent .k-l{color:var(--green-deep)}
+.kpi .k-v{font-family:var(--fmono);font-size:26px;font-weight:500;line-height:1;color:var(--txt)}
+.kpi.accent .k-v{color:var(--green-deep)}
+.kpi .k-u{font-size:12px;color:var(--txt-3);font-family:var(--fbody)}
+
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:11px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:8px;padding:8px 14px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--gold-deep)}
+.btn-primary{background:var(--gold);border-color:var(--gold);color:#1b120c;font-weight:500}
+.btn-primary:hover{background:var(--gold-bright)}
+.btn .ti{font-size:16px}
+.search{flex:1;min-width:170px;max-width:280px;position:relative}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 12px 8px 34px;font-size:13px}
+.search input:focus{outline:none;border-color:var(--gold-deep)}
+.search .ti{position:absolute;left:11px;top:9px;color:var(--txt-3);font-size:16px}
+.count{font-size:12.5px;color:var(--txt-3);font-family:var(--fmono)}
+
+/* ---- grid ---- */
+.grid-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:920px}
+thead th{position:sticky;top:0;background:var(--elev);color:var(--txt-2);font-weight:500;text-align:right;padding:10px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th.l{text-align:left}
+thead th .cap-dot,thead th .calc-dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-left:5px;vertical-align:middle}
+.cap-dot{background:var(--cap-line)}
+.calc-dot{background:var(--calc-txt)}
+tbody td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line-soft);font-family:var(--fmono);white-space:nowrap}
+tbody td.l{text-align:left;font-family:var(--fbody)}
+tbody td.calc{color:var(--calc-txt)}
+tbody td.soluble{color:var(--green)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--elev)}
+.cyc-badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 7px;border-radius:6px;background:var(--cap-bg);border:1px solid var(--cap-line);color:var(--gold-bright);font-family:var(--fmono);font-size:12px}
+.obs-cell{max-width:160px;overflow:hidden;text-overflow:ellipsis;color:var(--txt-2)}
+.row-act{display:flex;gap:4px;justify-content:flex-end}
+.row-act button{background:transparent;border:none;color:var(--txt-3);font-size:16px;padding:3px;border-radius:5px}
+.row-act button:hover{color:var(--txt);background:var(--line)}
+.row-act button.del:hover{color:var(--danger)}
+.empty{padding:50px 20px;text-align:center;color:var(--txt-3)}
+.empty .ti{font-size:34px;display:block;margin-bottom:10px;opacity:.6}
+
+/* ---- slide-over panel ---- */
+.backdrop{position:fixed;inset:0;background:rgba(8,5,3,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.backdrop.open{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;height:100%;width:430px;max-width:94vw;background:var(--panel);border-left:1px solid var(--line);z-index:50;transform:translateX(100%);transition:transform .26s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.panel.open{transform:translateX(0)}
+.panel-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.panel-head h2{font-size:16px}
+.panel-head .sub{font-size:11.5px;color:var(--txt-3);font-family:var(--fmono)}
+.panel-body{flex:1;overflow-y:auto;padding:16px 20px}
+.group{margin-bottom:18px}
+.group-t{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--gold);margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.group-t .ti{font-size:15px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px 12px}
+.fgrid.one{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11.5px;color:var(--txt-2)}
+.field .unit{color:var(--txt-3);font-size:10.5px}
+.field input,.field textarea,.field select{background:var(--cap-bg);border:1px solid var(--cap-line);color:var(--txt);border-radius:7px;padding:8px 10px;font-size:13.5px;font-family:var(--fmono);width:100%}
+.field textarea{font-family:var(--fbody);resize:vertical;min-height:52px}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,166,87,.16)}
+.field.warn input{border-color:var(--gold)}
+.field .msg{font-size:10.5px;color:var(--gold-bright);min-height:0}
+.field.err input{border-color:var(--danger)}
+.field.err .msg{color:var(--danger)}
+
+/* live readout */
+.readout{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);padding:14px;margin-bottom:6px}
+.readout-t{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--green);margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.ro-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ro{display:flex;flex-direction:column;gap:2px}
+.ro .ro-l{font-size:11px;color:var(--txt-3)}
+.ro .ro-v{font-family:var(--fmono);font-size:18px;font-weight:500;color:var(--txt)}
+.ro .ro-v.green{color:var(--green)}
+.ro .ro-v.gold{color:var(--gold-bright)}
+.ro-bar{margin-top:11px}
+.ro-bar-l{display:flex;justify-content:space-between;font-size:11px;color:var(--txt-3);margin-bottom:4px}
+.ro-bar-track{height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.ro-bar-fill{height:100%;background:var(--green);border-radius:4px;transition:width .25s}
+.acum{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;font-size:11.5px}
+.acum .a-l{color:var(--txt-3)}
+.acum .a-v{font-family:var(--fmono);color:var(--txt-2);float:right}
+
+.panel-foot{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.panel-foot .btn-primary{flex:1;justify-content:center}
+.btn-danger{border:1px solid var(--danger);color:var(--danger);background:transparent}
+.btn-danger:hover{background:var(--danger-bg)}
+
+/* toast */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--elev);border:1px solid var(--gold-deep);color:var(--txt);padding:11px 18px;border-radius:10px;font-size:13px;z-index:60;opacity:0;transition:.25s;display:flex;align-items:center;gap:9px;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast .ti{color:var(--green);font-size:18px}
+
+@media (max-width:780px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .lote-edit{order:5;width:100%}
+  .fgrid{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">C</div>
+    <div><div class="t1">Cafiver · Extracción</div><div class="t2">Captura de operación</div></div>
+  </div>
+  <span class="chip">PS-FOR-202 · v3</span>
+  <div class="lote-edit">
+    <div class="lf"><label>Café verde</label><input id="loteVerde" value="SR-10569"></div>
+    <div class="lf"><label>Producto terminado</label><input id="loteProducto" value="RAU8P044 Org"></div>
+  </div>
+  <div class="spacer"></div>
+  <span class="status"><span class="dot" id="connDot"></span><span id="connTxt">Conectando…</span></span>
+  <button class="icon-btn" id="themeBtn" aria-label="Cambiar tema" title="Tema claro / oscuro"><i class="ti ti-moon"></i></button>
+</header>
+
+<main class="wrap">
+  <div class="demo-banner" id="demoBanner" style="display:none">
+    <i class="ti ti-flask"></i>
+    <span>Modo demo — los ciclos no se guardan. Para activar el guardado en vivo, captura tu config en <code>firebaseConfig</code> dentro del archivo.</span>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi"><div class="k-l">Promedio sólidos</div><div class="k-v" id="kpiSol">—<span class="k-u"> %</span></div></div>
+    <div class="kpi"><div class="k-l">Materia prima utilizada</div><div class="k-v" id="kpiMP">—<span class="k-u"> kg</span></div></div>
+    <div class="kpi"><div class="k-l">Soluble acumulado</div><div class="k-v" id="kpiSoluble">—<span class="k-u"> kg</span></div></div>
+    <div class="kpi accent"><div class="k-l">Rendimiento final</div><div class="k-v" id="kpiRend">—</div></div>
+  </section>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" id="newBtn"><i class="ti ti-plus"></i>Nuevo ciclo</button>
+    <div class="search"><i class="ti ti-search"></i><input id="search" placeholder="Filtrar por operador o extractor"></div>
+    <button class="btn" id="exportBtn"><i class="ti ti-download"></i>Exportar CSV</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="grid-wrap">
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th class="l">Ciclo</th>
+          <th>Ext.<span class="cap-dot"></span></th>
+          <th>Fin</th>
+          <th>Agua °C<span class="cap-dot"></span></th>
+          <th>Pres.<span class="cap-dot"></span></th>
+          <th>kg tostado<span class="cap-dot"></span></th>
+          <th>Brixs<span class="cap-dot"></span></th>
+          <th>café verde<span class="calc-dot"></span></th>
+          <th>% sól<span class="calc-dot"></span></th>
+          <th>soluble<span class="calc-dot"></span></th>
+          <th>rend t.<span class="calc-dot"></span></th>
+          <th class="l">Operador<span class="cap-dot"></span></th>
+          <th class="l">Obs.</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" style="display:none"><i class="ti ti-coffee"></i>Aún no hay ciclos capturados.<br>Usa “Nuevo ciclo” para registrar el primero.</div>
+  </div>
+</main>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="panel-head">
+    <div style="flex:1"><h2 id="panelTitle">Capturar ciclo</h2><div class="sub" id="panelSub">Lote RAU8P044 Org</div></div>
+    <button class="icon-btn" id="closeBtn" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="panel-body">
+    <div class="group">
+      <div class="group-t"><i class="ti ti-id"></i>Identificación</div>
+      <div class="fgrid">
+        <div class="field" id="f-ciclo"><label>N° de ciclo</label><input id="i-ciclo" type="number" inputmode="numeric"><div class="msg"></div></div>
+        <div class="field"><label>Extractor</label><input id="i-extractor" type="number" inputmode="numeric"></div>
+        <div class="field"><label>Operador</label><input id="i-operador" placeholder="Iniciales"></div>
+        <div class="field"><label>Fecha y hora de fin</label><input id="i-fin" type="datetime-local"></div>
+      </div>
+    </div>
+    <div class="group">
+      <div class="group-t"><i class="ti ti-temperature"></i>Proceso</div>
+      <div class="fgrid">
+        <div class="field" id="f-agua"><label>Agua entrada <span class="unit">(°C)</span></label><input id="i-agua" type="number" step="0.1"><div class="msg"></div></div>
+        <div class="field" id="f-presion"><label>Presión vapor <span class="unit">(BAR)</span></label><input id="i-presion" type="number" step="0.1"><div class="msg"></div></div>
+        <div class="field"><label>Tanque balanza receptor</label><input id="i-tanque" placeholder="4200/4300"></div>
+        <div class="field"><label>Filtrado a tanque</label><input id="i-filtrado" type="number"></div>
+        <div class="field"><label>Flujo <span class="unit">(lts)</span></label><input id="i-flujo" type="number"></div>
+        <div class="field"><label>Factor</label><input id="i-factor" type="number" value="5"></div>
+      </div>
+    </div>
+    <div class="group">
+      <div class="group-t"><i class="ti ti-scale"></i>Producción</div>
+      <div class="fgrid">
+        <div class="field" id="f-tostado"><label>kg tostado y granulado</label><input id="i-tostado" type="number"><div class="msg"></div></div>
+        <div class="field"><label>Rend. verde→tostado</label><input id="i-rend" type="number" step="0.01" value="0.85"></div>
+        <div class="field" id="f-extracto"><label>kg extracto por ciclo</label><input id="i-extracto" type="number"><div class="msg"></div></div>
+        <div class="field" id="f-brixs"><label>Brixs laboratorio</label><input id="i-brixs" type="number" step="0.01"><div class="msg"></div></div>
+      </div>
+    </div>
+    <div class="group one">
+      <div class="group-t"><i class="ti ti-note"></i>Observaciones</div>
+      <div class="field"><textarea id="i-obs" placeholder="N/A"></textarea></div>
+    </div>
+
+    <div class="readout">
+      <div class="readout-t"><i class="ti ti-calculator"></i>Cálculo en vivo</div>
+      <div class="ro-grid">
+        <div class="ro"><span class="ro-l">kg café verde</span><span class="ro-v" id="ro-verde">—</span></div>
+        <div class="ro"><span class="ro-l">% sólidos tanque</span><span class="ro-v" id="ro-sol">—</span></div>
+        <div class="ro"><span class="ro-l">kg soluble obtenido</span><span class="ro-v green" id="ro-soluble">—</span></div>
+        <div class="ro"><span class="ro-l">Rend. a café tostado</span><span class="ro-v" id="ro-rendt">—</span></div>
+        <div class="ro"><span class="ro-l">Rend. a café verde</span><span class="ro-v" id="ro-rendv">—</span></div>
+        <div class="ro"><span class="ro-l">Extracto / tostado</span><span class="ro-v" id="ro-dil">—</span></div>
+      </div>
+      <div class="ro-bar">
+        <div class="ro-bar-l"><span>Relación soluble / tostado</span><span class="mono gold" id="ro-rel">—</span></div>
+        <div class="ro-bar-track"><div class="ro-bar-fill" id="ro-relbar" style="width:0%"></div></div>
+      </div>
+      <div class="acum">
+        <div><span class="a-l">Tostado acum.</span><span class="a-v" id="ro-acumT">—</span></div>
+        <div><span class="a-l">Verde acum.</span><span class="a-v" id="ro-acumV">—</span></div>
+        <div><span class="a-l">Soluble acum.</span><span class="a-v" id="ro-acumS">—</span></div>
+        <div><span class="a-l">Rend. acum. verde</span><span class="a-v" id="ro-acumR">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel-foot">
+    <button class="btn btn-danger" id="deleteBtn" style="display:none" title="Eliminar ciclo"><i class="ti ti-trash"></i></button>
+    <button class="btn btn-primary" id="saveBtn"><i class="ti ti-check"></i>Guardar ciclo</button>
+    <button class="btn" id="cancelBtn">Cancelar</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"><i class="ti ti-check"></i><span id="toastTxt"></span></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ===================================================================
+   1) CONFIGURA AQUÍ TU PROYECTO FIREBASE
+   Reemplaza los valores con los de tu consola (Realtime Database).
+   Mientras tengan "TU_...", la app corre en MODO DEMO (no guarda).
+=================================================================== */
+const firebaseConfig = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_PROYECTO.firebaseapp.com",
+  databaseURL: "https://TU_PROYECTO-default-rtdb.firebaseio.com",
+  projectId: "TU_PROYECTO",
+  storageBucket: "TU_PROYECTO.appspot.com",
+  messagingSenderId: "TU_SENDER_ID",
+  appId: "TU_APP_ID"
+};
+const LOTE_ID = "RAU8P044";   // clave del lote bajo /extraccion/lotes/{LOTE_ID}/ciclos
+
+/* ===================================================================
+   2) Estado y utilidades
+=================================================================== */
+let DEMO = true, dbRef = null;
+let ciclos = [];            // [{id, ciclo, extractor, agua, presion, fin, tostado, rend, extracto, tanque, brixs, filtrado, factor, flujo, operador, obs}]
+let editingId = null;
+
+const $ = s => document.querySelector(s);
+const n = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const r1 = v => isFinite(v) ? v.toFixed(1) : "—";
+const r2 = v => isFinite(v) ? v.toFixed(2) : "—";
+const r4 = v => isFinite(v) ? v.toFixed(4) : "—";
+const ri = v => isFinite(v) ? Math.round(v).toLocaleString("es-MX") : "—";
+
+function calc(c){
+  const I = n(c.rend) || 0.85, H = n(c.tostado), M = n(c.brixs), K = n(c.extracto);
+  const J = H ? H / I : 0;             // café verde
+  const N = M ? M * 0.89 : 0;          // % sólidos
+  const R = (K && N) ? (K * N) / 100 : 0; // soluble
+  const S = (R && H) ? (R / H) * 100 : 0; // relación
+  const T = R ? H / R : 0;             // rend a tostado
+  const U = R ? J / R : 0;             // rend a verde
+  const Q = (K && H) ? K / H : 0;      // extracto diluido / tostado
+  return { J, N, R, S, T, U, Q, H };
+}
+function sorted(){ return [...ciclos].sort((a,b)=> (n(a.ciclo)-n(b.ciclo)) || ((a.fin||"")<(b.fin||"")?-1:1)); }
+function withAcum(){
+  let aT=0,aV=0,aS=0; return sorted().map(c=>{const k=calc(c);aT+=k.H;aV+=k.J;aS+=k.R;return {...c,_k:k,_aT:aT,_aV:aV,_aS:aS,_aZ:aS?aT/aS:0,_aA:aS?aV/aS:0};});
+}
+
+/* ===================================================================
+   3) Render
+=================================================================== */
+function fmtFin(s){ if(!s) return "—"; const d=new Date(s); if(isNaN(d)) return "—";
+  return d.toLocaleString("es-MX",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }
+
+function render(){
+  const data = withAcum();
+  const q = $("#search").value.trim().toLowerCase();
+  const list = q ? data.filter(c => (""+(c.operador||"")).toLowerCase().includes(q) || (""+(c.extractor||"")).includes(q)) : data;
+
+  // KPIs (sobre todo el lote, no el filtro)
+  const sumJ = data.reduce((a,c)=>a+c._k.J,0);
+  const sumR = data.reduce((a,c)=>a+c._k.R,0);
+  const nVals = data.map(c=>c._k.N).filter(v=>v>0);
+  const avgN = nVals.length ? nVals.reduce((a,b)=>a+b,0)/nVals.length : NaN;
+  $("#kpiSol").innerHTML = (nVals.length?r2(avgN):"—")+'<span class="k-u"> %</span>';
+  $("#kpiMP").innerHTML  = ri(sumJ)+'<span class="k-u"> kg</span>';
+  $("#kpiSoluble").innerHTML = ri(sumR)+'<span class="k-u"> kg</span>';
+  $("#kpiRend").textContent = sumR ? r2(sumJ/sumR) : "—";
+
+  $("#count").textContent = data.length ? `${data.length} ciclo${data.length>1?"s":""}` + (q?` · ${list.length} en filtro`:"") : "";
+  $("#empty").style.display = data.length ? "none" : "block";
+
+  const tb = $("#rows"); tb.innerHTML = "";
+  list.forEach(c=>{
+    const k = c._k;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="l"><span class="cyc-badge">${c.ciclo??"—"}</span></td>
+      <td>${c.extractor??"—"}</td>
+      <td>${fmtFin(c.fin)}</td>
+      <td>${c.agua?r1(n(c.agua)):"—"}</td>
+      <td>${c.presion?r1(n(c.presion)):"—"}</td>
+      <td>${c.tostado?ri(n(c.tostado)):"—"}</td>
+      <td>${c.brixs?r2(n(c.brixs)):"—"}</td>
+      <td class="calc">${k.J?r1(k.J):"—"}</td>
+      <td class="calc">${k.N?r2(k.N):"—"}</td>
+      <td class="soluble">${k.R?r1(k.R):"—"}</td>
+      <td class="calc">${k.T?r4(k.T):"—"}</td>
+      <td class="l">${c.operador||"—"}</td>
+      <td class="l obs-cell" title="${(c.obs||"").replace(/"/g,'&quot;')}">${c.obs||"—"}</td>
+      <td><div class="row-act">
+        <button class="edit" title="Editar"><i class="ti ti-edit"></i></button>
+        <button class="del" title="Eliminar"><i class="ti ti-trash"></i></button>
+      </div></td>`;
+    tr.querySelector(".edit").onclick = e=>{e.stopPropagation();openPanel(c.id);};
+    tr.querySelector(".del").onclick  = e=>{e.stopPropagation();removeCycle(c.id);};
+    tr.onclick = ()=>openPanel(c.id);
+    tb.appendChild(tr);
+  });
+}
+
+/* ===================================================================
+   4) Panel de captura
+=================================================================== */
+const F = {ciclo:"#i-ciclo",extractor:"#i-extractor",operador:"#i-operador",fin:"#i-fin",
+  agua:"#i-agua",presion:"#i-presion",tanque:"#i-tanque",filtrado:"#i-filtrado",flujo:"#i-flujo",
+  factor:"#i-factor",tostado:"#i-tostado",rend:"#i-rend",extracto:"#i-extracto",brixs:"#i-brixs",obs:"#i-obs"};
+
+function openPanel(id){
+  editingId = id || null;
+  const c = id ? ciclos.find(x=>x.id===id) : null;
+  $("#panelTitle").textContent = id ? `Editar ciclo ${c.ciclo??""}` : "Capturar ciclo";
+  $("#panelSub").textContent = "Lote " + ($("#loteProducto").value || LOTE_ID);
+  $("#deleteBtn").style.display = id ? "inline-flex" : "none";
+  // valores
+  const def = {factor:5, rend:0.85};
+  for(const key in F){ const el=$(F[key]); el.value = c ? (c[key]??"") : (def[key]??""); clearWarn(el); }
+  if(!c){ // sugiere siguiente número de ciclo
+    const mx = ciclos.reduce((m,x)=>Math.max(m,n(x.ciclo)),0);
+    $("#i-ciclo").value = mx+1 || 1;
+  }
+  liveCalc();
+  $("#backdrop").classList.add("open");
+  $("#panel").classList.add("open");
+  $("#panel").setAttribute("aria-hidden","false");
+  setTimeout(()=> (id?$("#i-tostado"):$("#i-ciclo")).focus(), 120);
+}
+function closePanel(){
+  $("#backdrop").classList.remove("open");
+  $("#panel").classList.remove("open");
+  $("#panel").setAttribute("aria-hidden","true");
+  editingId = null;
+}
+function readForm(){ const o={}; for(const key in F) o[key]=$(F[key]).value.trim(); return o; }
+
+function liveCalc(){
+  const c = readForm(); const k = calc(c);
+  $("#ro-verde").textContent  = k.J?r1(k.J):"—";
+  $("#ro-sol").textContent    = k.N?r2(k.N):"—";
+  $("#ro-soluble").textContent= k.R?r1(k.R):"—";
+  $("#ro-rendt").textContent  = k.T?r4(k.T):"—";
+  $("#ro-rendv").textContent  = k.U?r4(k.U):"—";
+  $("#ro-dil").textContent    = k.Q?r2(k.Q):"—";
+  $("#ro-rel").textContent    = k.S?r1(k.S)+" %":"—";
+  $("#ro-relbar").style.width = Math.max(0,Math.min(100,k.S))+"%";
+  // acumulados (incluyendo este ciclo en su posición)
+  let aT=0,aV=0,aS=0; const cyc=n(c.ciclo);
+  sorted().forEach(x=>{ if(x.id===editingId) return; if(n(x.ciclo)<cyc){const kk=calc(x);aT+=kk.H;aV+=kk.J;aS+=kk.R;} });
+  aT+=k.H;aV+=k.J;aS+=k.R;
+  $("#ro-acumT").textContent = aT?ri(aT):"—";
+  $("#ro-acumV").textContent = aV?ri(aV):"—";
+  $("#ro-acumS").textContent = aS?ri(aS):"—";
+  $("#ro-acumR").textContent = aS?r2(aV/aS):"—";
+  // avisos de rango
+  rangeWarn("#f-agua","#i-agua",150,200,"Fuera de rango habitual");
+  rangeWarn("#f-presion","#i-presion",10,25,"Revisa la presión");
+  rangeWarn("#f-brixs","#i-brixs",5,20,"Brixs fuera de rango");
+}
+function rangeWarn(fSel,iSel,min,max,msg){
+  const f=$(fSel),el=$(iSel),v=el.value.trim(); const m=f.querySelector(".msg");
+  f.classList.remove("warn","err");
+  if(v!=="" && (n(v)<min || n(v)>max)){ f.classList.add("warn"); if(m)m.textContent=msg; }
+  else if(m) m.textContent="";
+}
+function clearWarn(el){ const f=el.closest(".field"); if(f){f.classList.remove("warn","err"); const m=f.querySelector(".msg"); if(m)m.textContent="";} }
+
+function validate(c){
+  let ok=true;
+  const need=[["f-ciclo",c.ciclo],["f-tostado",c.tostado],["f-extracto",c.extracto],["f-brixs",c.brixs]];
+  document.querySelectorAll(".field.err").forEach(f=>{f.classList.remove("err");const m=f.querySelector(".msg");if(m&&!f.classList.contains("warn"))m.textContent="";});
+  need.forEach(([fid,val])=>{ const f=$("#"+fid); if(val===""||val==null){ f.classList.add("err"); const m=f.querySelector(".msg"); if(m)m.textContent="Requerido"; ok=false; } });
+  // duplicado de número de ciclo
+  const dup = ciclos.find(x=>x.id!==editingId && n(x.ciclo)===n(c.ciclo));
+  if(dup){ const f=$("#f-ciclo"); f.classList.add("err"); f.querySelector(".msg").textContent="Ese número de ciclo ya existe"; ok=false; }
+  if(!$("#i-operador").value.trim()){ /* operador recomendado, no bloquea */ }
+  return ok;
+}
+
+/* ===================================================================
+   5) Persistencia (Firebase o demo en memoria)
+=================================================================== */
+function saveCycle(){
+  const c = readForm();
+  if(!validate(c)){ toast("Revisa los campos marcados","alert-triangle"); return; }
+  const payload = {...c, lote:$("#loteProducto").value, loteVerde:$("#loteVerde").value, ts:Date.now()};
+  if(DEMO){
+    if(editingId){ const i=ciclos.findIndex(x=>x.id===editingId); ciclos[i]={...ciclos[i],...payload}; }
+    else { ciclos.push({id:"d"+Date.now(),...payload}); }
+    render(); closePanel(); toast(editingId?"Ciclo actualizado (demo)":"Ciclo guardado (demo)");
+  } else {
+    const node = editingId ? dbRef.child(editingId) : dbRef.push();
+    node.set(payload).then(()=>{ closePanel(); toast(editingId?"Ciclo actualizado":"Ciclo guardado"); })
+      .catch(e=>toast("Error al guardar: "+e.message,"alert-triangle"));
+  }
+}
+function removeCycle(id){
+  const c = ciclos.find(x=>x.id===id); if(!c) return;
+  if(!confirm(`¿Eliminar el ciclo ${c.ciclo}? Esta acción no se puede deshacer.`)) return;
+  if(DEMO){ ciclos=ciclos.filter(x=>x.id!==id); render(); if(editingId===id)closePanel(); toast("Ciclo eliminado (demo)","trash"); }
+  else { dbRef.child(id).remove().then(()=>{ if(editingId===id)closePanel(); toast("Ciclo eliminado","trash"); })
+    .catch(e=>toast("Error: "+e.message,"alert-triangle")); }
+}
+
+/* ===================================================================
+   6) Exportar CSV (27 columnas del formato)
+=================================================================== */
+function exportCSV(){
+  const data = withAcum();
+  const head = ["N° de ciclo","Extractor","Agua entrada (°C)","Presión vapor (BAR)","Fecha y hora de fin",
+    "kg tostado y granulado","Rend. verde a tostado","kg de café verde","kg de extracto por ciclo",
+    "Tanque balanza","Brixs laboratorio","% sólidos tanque","Filtrado a tanque","Factor",
+    "Extracto diluido/tostado","kg de soluble obtenido","Relación soluble/tostado","Rend. a café tostado",
+    "Rend. a café verde","Flujo lts","kg tostado acumulado","kg verde acumulado","kg soluble acumulado",
+    "Rend. acum. tostado","Rend. acum. verde","Operador","Observaciones"];
+  const rows = data.map(c=>{const k=c._k;return [c.ciclo,c.extractor,c.agua,c.presion,c.fin,
+    c.tostado,c.rend,r2(k.J),c.extracto,c.tanque,c.brixs,r4(k.N),c.filtrado,c.factor,
+    r4(k.Q),r4(k.R),r4(k.S),r4(k.T),r4(k.U),c.flujo,Math.round(c._aT),r2(c._aV),r2(c._aS),
+    r4(c._aZ),r4(c._aA),c.operador,c.obs].map(v=>{v=(v==null?"":""+v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(","); });
+  const csv = "\uFEFF"+[head.join(","),...rows].join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download=`PS-FOR-202_${($("#loteProducto").value||LOTE_ID).replace(/\s+/g,"_")}.csv`;
+  a.click(); toast("CSV exportado","download");
+}
+
+/* ===================================================================
+   7) Toast, tema, eventos, arranque
+=================================================================== */
+let toastT;
+function toast(msg,icon){ $("#toastTxt").textContent=msg; $("#toast").querySelector(".ti").className="ti ti-"+(icon||"check");
+  $("#toast").classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>$("#toast").classList.remove("show"),2600); }
+
+$("#themeBtn").onclick=()=>{ const r=document.documentElement; const light=r.getAttribute("data-theme")==="light";
+  r.setAttribute("data-theme",light?"dark":"light"); $("#themeBtn").innerHTML=`<i class="ti ti-${light?"moon":"sun"}"></i>`; };
+
+$("#newBtn").onclick=()=>openPanel(null);
+$("#closeBtn").onclick=$("#cancelBtn").onclick=$("#backdrop").onclick=closePanel;
+$("#saveBtn").onclick=saveCycle;
+$("#deleteBtn").onclick=()=>editingId&&removeCycle(editingId);
+$("#exportBtn").onclick=exportCSV;
+$("#search").oninput=render;
+Object.values(F).forEach(s=>{const el=$(s); el.addEventListener("input",()=>{clearWarn(el);liveCalc();});});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#panel").classList.contains("open"))closePanel();
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&$("#panel").classList.contains("open"))saveCycle(); });
+
+function setConn(){ const live=!DEMO;
+  $("#connDot").className="dot "+(live?"live":"demo");
+  $("#connTxt").textContent= live?"Firebase conectado":"Modo demo";
+  $("#demoBanner").style.display= live?"none":"flex"; }
+
+function seedDemo(){
+  const base=[
+    [1,8,187.7,16.5,"2026-05-17T19:37",581,3041,"4200/4300",13.24,6200,7488,"SAsM","Filtros tapados"],
+    [2,1,187.58,16.5,"2026-05-17T20:16",579,3012,"4200/4300",12.54,6200,7348,"SAsM","Filtros tapados"],
+    [3,2,187.65,16.5,"2026-05-17T20:58",580,3808,"4200/4300",12.22,6200,7970,"SAsM","Cambio de filtro Sup. Ext 3"],
+    [4,3,187.09,16.5,"2026-05-17T21:33",579,2966,"4200/4300",12.22,6200,7962,"SAsM","N/A"],
+    [5,4,187.75,16.5,"2026-05-17T22:13",575,3063,"4200/4300",12.36,6200,7731,"SAsM","N/A"],
+    [6,5,187.91,16.5,"2026-05-17T22:49",574,3057,"4200/4300",12.12,6200,8150,"SAsM","N/A"]
+  ];
+  ciclos = base.map((b,i)=>({id:"d"+i,ciclo:b[0],extractor:b[1],agua:b[2],presion:b[3],fin:b[4],
+    tostado:b[5],extracto:b[6],tanque:b[7],brixs:b[8],filtrado:b[9],flujo:b[10],operador:b[11],obs:b[12],
+    rend:0.85,factor:5}));
+}
+
+function start(){
+  let inited=false;
+  try{
+    if(typeof firebase!=="undefined" && !/TU_/.test(firebaseConfig.databaseURL)){
+      firebase.initializeApp(firebaseConfig);
+      dbRef = firebase.database().ref(`extraccion/lotes/${LOTE_ID}/ciclos`);
+      DEMO=false; inited=true;
+      dbRef.on("value",snap=>{ const v=snap.val()||{}; ciclos=Object.keys(v).map(k=>({id:k,...v[k]})); render(); });
+    }
+  }catch(e){ console.warn("Firebase no disponible, modo demo:",e); }
+  if(!inited){ DEMO=true; seedDemo(); render(); }
+  setConn();
+}
+window.addEventListener("load",()=>setTimeout(start,150));
+</script>
+</body>
+</html>
